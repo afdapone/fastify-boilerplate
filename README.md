@@ -1,145 +1,89 @@
-# Fastify v5 + Node.js v24 Boilerplate (Zero-Build JS + JSDoc + Global `.d.ts`)
+# Fastify v5 + Node.js v24 Boilerplate (JS + JSDoc + Global `.d.ts`)
 
-A minimal, production-ready **Fastify v5** API starter engineered for **Node.js v24+**. 
-
-This template runs **100% native JavaScript (ESM)** with **zero compilation or build steps**, while providing strict static type safety and IDE autocomplete via **JSDoc** and **global `.d.ts` ambient declarations**.
+A minimal, production-ready **Fastify v5** API starter built for **Node.js v24+**. Runs **100% native JavaScript (ESM)** with zero build steps while enforcing strict static type safety via **JSDoc** and **global `.d.ts` declarations**.
 
 ---
 
-## ✨ Key Features
+## ✨ Essentials
 
-- **Zero-Build Native ESM:** Runs `.js` files directly on Node.js v24+ with no transpilers, bundlers, or `dist/` folders.
-- **Strict Type Safety without `.ts` Runtime Files:** Uses `jsconfig.json` (`checkJs: true`) paired with `types/index.d.ts` (`declare global`) so all custom interfaces and Fastify types are globally available in JSDoc without `import()` clutter.
-- **Node.js v24 Native Tooling:**
-  - `node --watch` for instant development reloads.
-  - `node --env-file-if-exists=.env` for native `.env` loading (no `dotenv` dependency).
-  - `node --run` for fast built-in script execution.
-  - `node:test` & `node:assert/strict` for native integration testing via `app.inject()`.
-  - `import.meta.dirname` for clean ESM directory resolution.
-- **Modular Fastify Architecture:** Automatic plugin and directory-based route loading powered by `@fastify/autoload`, `@fastify/helmet`, `@fastify/cors`, and `@fastify/sensible`.
-- **Production Docker Ready:** Multi-stage `node:24-alpine` image running as non-root `node` with a native `fetch` healthcheck and graceful `SIGTERM`/`SIGINT` handling.
+- **Zero-Build Native ESM:** Runs `.js` files directly on Node.js v24+ with `node --watch`, `node --env-file-if-exists=.env`, `node --run`, and `import.meta.dirname`.
+- **Strict Type Safety Without `.ts` Runtime Files:** Uses `jsconfig.json` (`checkJs: true`) and `types/index.d.ts` (`declare global`) so all types (`FastifyPlugin`, `FastifyApp`, `AppError`, `User`, `AppConfig`) are globally available in JSDoc with zero `import()` clutter.
+- **Modular Auto-Loading:** `@fastify/autoload` automatically registers plugins (`src/plugins/`) and directory-prefixed routes (`src/routes/`).
+- **Minimalist Logging & Redaction:** Strips verbose metadata via custom serializers, redacts sensitive headers/fields (`authorization`, `cookie`, `password`, `token`, `secret`), and uses `pino-pretty` in development with raw JSON logs in production.
+- **Standardized Error & 404 Handling:** Global `setErrorHandler` and `setNotFoundHandler` return consistent JSON responses and mask stack traces and internal messages in production.
+- **Native Testing & Docker:** Integration tests via `node:test` (`app.inject()`) and a multi-stage `node:24-alpine` Dockerfile running as non-root `node`.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-fastify-node24-jsdoc/
+fastify-boilerplate/
 ├── src/
 │   ├── plugins/
 │   │   ├── env.js            # Parses & decorates typed fastify.config
-│   │   └── sensible.js       # Standardized HTTP errors (e.g., reply.notFound())
+│   │   └── sensible.js       # Standardized HTTP error helpers
 │   ├── routes/
 │   │   ├── health.js         # GET /health
 │   │   └── users/
-│   │       └── index.js      # GET /users/:id (auto-prefixed to /users)
-│   ├── app.js                # Fastify factory & @fastify/autoload setup
-│   └── server.js             # Entry point & graceful shutdown
-├── test/
-│   └── users.test.js         # Native node:test integration suite
+│   │       └── index.js      # GET /users/:id (auto-mounted at /users)
+│   ├── app.js                # Fastify factory, autoload, error & 404 handlers
+│   └── server.js             # Entry point, redacted logger & graceful shutdown
+├── tests/
+│   ├── errors.test.js        # 404, 400 validation & 500 prod masking tests
+│   ├── health.test.js        # Health check tests
+│   └── users.test.js         # Users API tests
 ├── types/
 │   └── index.d.ts            # Global types, ProcessEnv & Fastify augmentations
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── Dockerfile
-├── jsconfig.json             # Enables strict JSDoc + .d.ts type-checking
+├── jsconfig.json
 └── package.json
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
-### Prerequisites
-- **Node.js `>= 24.0.0`**
+**Prerequisites:** Node.js `>= 24.0.0`
 
-### Installation
-
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-2. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Start the development server:**
-   ```bash
-   node --run dev
-   ```
-   The API will start at `http://localhost:3000`.
+```bash
+npm install
+cp .env.example .env
+node --run dev
+```
 
 ---
 
-## 🛠️ Available Scripts
-
-Run scripts natively using Node v24's built-in task runner (`node --run <script>`):
+## 🛠️ Scripts
 
 | Command | Description |
 | :--- | :--- |
-| `node --run dev` | Starts the server with native `--watch` mode and `.env` loading. |
-| `node --run start` | Starts the server in production mode with native `.env` loading. |
-| `node --run test` | Runs all integration tests in `test/` using `node:test`. |
-| `node --run typecheck` | Runs `tsc --noEmit` to validate all JSDoc annotations against `types/index.d.ts`. |
+| `node --run dev` | Start dev server with `--watch`, `.env` loading, and `pino-pretty` logs. |
+| `node --run start` | Start production server with raw redacted JSON logs. |
+| `node --run test` | Run all tests in `tests/` using `node:test`. |
+| `node --run typecheck` | Validate all JSDoc annotations against `types/index.d.ts` via `tsc --noEmit`. |
 
 ---
 
-## 🧩 Architecture & Conventions
+## 🧩 Key Conventions
 
-### 1. Global Types (`types/index.d.ts`)
-All shared domain interfaces, `NodeJS.ProcessEnv` definitions, and Fastify module augmentations live in `types/index.d.ts` inside a `declare global` block. 
-
-Because the file includes top-level module imports alongside `declare global`, Fastify's built-in types merge cleanly while exposing your custom types globally across every `.js` file—meaning **you never need `import(...)` inside JSDoc comments**:
-
-```javascript
-/** @type {FastifyPlugin} */
-const userRoutes = async (fastify) => {
-  // fastify.config is automatically typed!
-  fastify.log.info(fastify.config.nodeEnv);
-};
-```
-
-*(Note: Annotate plugin functions using `const myPlugin = async (fastify) => {}` with `/** @type {FastifyPlugin} */` to satisfy JSDoc function signature checks.)*
-
-### 2. Directory-Based Routing (`@fastify/autoload`)
-Any file or folder inside `src/routes/` is automatically registered as a Fastify route plugin:
-- `src/routes/health.js` → `/health`
-- `src/routes/users/index.js` → `/users`
-
-### 3. Shared Plugins (`src/plugins/`)
-Plugins in `src/plugins/` are wrapped with `fastify-plugin` (`fp`) so decorators (like `fastify.config` or `fastify.httpErrors`) break encapsulation and become available across all routes.
+- **Default Exports Required:** Every file inside `src/plugins/` and `src/routes/` must use `export default` so `@fastify/autoload` registers it.
+- **JSDoc Function Typing:** Annotate plugins using `const myPlugin = async (fastify) => {}` with `/** @type {FastifyPlugin} */` before `export default myPlugin;`.
+- **Global Types:** Add shared interfaces and Fastify decorations inside `declare global` in `types/index.d.ts`.
 
 ---
 
-## 🧪 Testing
-
-Tests use Node's native `node:test` runner and Fastify's `app.inject()` method—spinning up the application in memory without binding to a network port:
+## 🐳 Docker
 
 ```bash
-node --run test
-```
-
----
-
-## 🐳 Docker Deployment
-
-The included multi-stage `Dockerfile` uses `node:24-alpine`, installs only production dependencies (`npm ci --omit=dev`), runs under the non-root `node` user, and executes `node src/server.js` directly as PID 1 for clean signal handling.
-
-### Build Image
-```bash
+# Build production image
 docker build -t fastify-node24-api .
-```
 
-### Run Container
-```bash
-docker run -d \
-  -p 3000:3000 \
-  --env-file .env \
-  --name fastify-api \
-  fastify-node24-api
+# Run container
+docker run -d -p 3000:3000 --env-file .env --name fastify-api fastify-node24-api
 ```
 
 ---

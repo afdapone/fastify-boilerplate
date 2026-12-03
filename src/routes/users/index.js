@@ -2,7 +2,7 @@
  * User routes plugin (auto-mounted at /users)
  * @type {FastifyPlugin}
  */
-export const userRoutes = async function userRoutes (fastify)
+const userRoutes = async function userRoutes (fastify)
 {
   fastify.get('/:id', {
     schema: {
@@ -33,3 +33,5 @@ export const userRoutes = async function userRoutes (fastify)
     return reply.send(user);
   });
 }
+
+export default userRoutes;

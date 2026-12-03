@@ -1,4 +1,5 @@
 import type {
+  FastifyError,
   FastifyInstance,
   FastifyPluginAsync,
   FastifyServerOptions,
@@ -9,6 +10,7 @@ declare global {
   type FastifyPlugin = FastifyPluginAsync;
   type FastifyOptions = FastifyServerOptions;
   type FastifyApp = FastifyInstance;
+  type AppError = FastifyError;
 
   interface User {
     id: string;
